@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <title>Flashcard yaratish</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 30px;
+      background-color: #f2f2f2;
+      text-align: center;
+    }
+    .card {
+      background: white;
+      max-width: 500px;
+      margin: auto;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    input, button {
+      padding: 10px;
+      margin: 10px;
+      font-size: 16px;
+      width: 90%;
+    }
+    .btn {
+      background-color: #4caf50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    ul {
+      text-align: left;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    li {
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Flashcard yaratish</h2>
+    <input type="text" id="question" placeholder="Savol (inglizcha)">
+    <input type="text" id="answer" placeholder="Javob (o‘zbekcha)">
+    <button class="btn" onclick="addCard()">➕ Qo‘shish</button>
+    <button class="btn" onclick="saveCards()">💾 Saqlash</button>
+    <ul id="cardList"></ul>
+    <a href="index.html" class="btn">⬅️ Orqaga</a>
+  </div>
+
+  <script>
+    const username = localStorage.getItem("loggedInUser") || "guest";
+    let cards = JSON.parse(localStorage.getItem("cards_" + username)) || [];
+
+    function updateUI() {
+      const list = document.getElementById("cardList");
+      list.innerHTML = "";
+      cards.forEach((c, i) => {
+        const li = document.createElement("li");
+        li.textContent = `${i + 1}. ${c.question} → ${c.answer}`;
+        li.onclick = () => {
+          if (confirm("O‘chirishni xohlaysizmi?")) {
+            cards.splice(i, 1);
+            updateUI();
+          }
+        };
+        list.appendChild(li);
+      });
+    }
+
+    function addCard() {
+      const q = document.getElementById("question").value.trim();
+      const a = document.getElementById("answer").value.trim();
+      if (q && a) {
+        cards.push({ question: q, answer: a });
+        document.getElementById("question").value = "";
+        document.getElementById("answer").value = "";
+        updateUI();
+      } else {
+        alert("Iltimos, savol va javob kiriting.");
+      }
+    }
+
+    function saveCards() {
+      localStorage.setItem("cards_" + username, JSON.stringify(cards));
+      alert("✅ Saqlandi!");
+    }
+
+    updateUI();
+  </script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <title>Matching o‘yini</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f2f2f2;
+      text-align: center;
+      padding: 20px;
+    }
+    .game-board {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 800px;
+      margin: auto;
+    }
+    .card {
+      background: white;
+      border: 2px solid #2196f3;
+      border-radius: 8px;
+      width: 150px;
+      height: 60px;
+      margin: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .matched {
+      background: #c8e6c9 !important;
+      pointer-events: none;
+    }
+    .wrong {
+      background: #ffcdd2 !important;
+    }
+    .btn {
+      padding: 10px 20px;
+      margin-top: 20px;
+      background: #4caf50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    #feedback {
+      font-size: 20px;
+      margin-top: 10px;
+      min-height: 30px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Matching o‘yini</h2>
+  <p>Bir xil ma'noga ega kartalarni toping (Savol ↔ Javob)</p>
+  <div class="game-board" id="gameBoard"></div>
+  <div id="feedback"></div>
+  <button class="btn" onclick="restartGame()">🔄 Qaytadan</button>
+  <a href="index.html" class="btn">⬅️ Bosh sahifa</a>
+
+  <script>
+    const username = localStorage.getItem("loggedInUser") || "guest";
+    const flashcards = JSON.parse(localStorage.getItem("cards_" + username)) || [];
+
+    if (flashcards.length < 2) {
+      document.getElementById("gameBoard").innerHTML = "Kamida 2 ta flashcard kerak!";
+      throw new Error("Yetarli kartochka yo‘q");
+    }
+
+    let cards = [];
+    let selected = [];
+
+    function initGame() {
+      cards = [];
+      selected = [];
+      flashcards.forEach((c, i) => {
+        cards.push({ text: c.question, pairId: i });
+        cards.push({ text: c.answer, pairId: i });
+      });
+
+      cards = shuffle(cards);
+
+      const board = document.getElementById("gameBoard");
+      board.innerHTML = "";
+      document.getElementById("feedback").innerText = "";
+
+      cards.forEach((cardObj, index) => {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.innerText = cardObj.text;
+        div.dataset.index = index;
+        div.onclick = () => handleClick(index);
+        board.appendChild(div);
+      });
+    }
+
+    function shuffle(arr) {
+      return arr.sort(() => Math.random() - 0.5);
+    }
+
+    function handleClick(index) {
+      const cardDivs = document.querySelectorAll(".card");
+      const card = cards[index];
+      if (selected.includes(index) || cardDivs[index].classList.contains("matched")) return;
+
+      cardDivs[index].style.background = "#ffe082";
+      selected.push(index);
+
+      if (selected.length === 2) {
+        const [i1, i2] = selected;
+        const feedback = document.getElementById("feedback");
+
+        if (cards[i1].pairId === cards[i2].pairId) {
+          cardDivs[i1].classList.add("matched");
+          cardDivs[i2].classList.add("matched");
+          feedback.innerText = "✅ To‘g‘ri!";
+          feedback.style.color = "green";
+          selected = [];
+        } else {
+          cardDivs[i1].classList.add("wrong");
+          cardDivs[i2].classList.add("wrong");
+          feedback.innerText = "❌ Noto‘g‘ri!";
+          feedback.style.color = "red";
+          setTimeout(() => {
+            cardDivs[i1].style.background = "white";
+            cardDivs[i2].style.background = "white";
+            cardDivs[i1].classList.remove("wrong");
+            cardDivs[i2].classList.remove("wrong");
+            feedback.innerText = "";
+            selected = [];
+          }, 1000);
+        }
+      }
+    }
+
+    function restartGame() {
+      initGame();
+    }
+
+    initGame();
+  </script>
+  <!DOCTYPE html>
+  <html lang="uz">
+  <head>
+    <meta charset="UTF-8">
+    <title>Matching o‘yini</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        background: #f2f2f2;
+        text-align: center;
+        padding: 20px;
+      }
+      .game-board {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        max-width: 800px;
+        margin: auto;
+      }
+      .card {
+        background: white;
+        border: 2px solid #2196f3;
+        border-radius: 8px;
+        width: 150px;
+        height: 60px;
+        margin: 10px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        user-select: none;
+        transition: background 0.3s, transform 0.2s;
+      }
+      .matched {
+        background: #c8e6c9 !important;
+        pointer-events: none;
+      }
+      .wrong {
+        background: #ffcdd2 !important;
+      }
+      .btn {
+        padding: 10px 20px;
+        margin-top: 20px;
+        background: #4caf50;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      #feedback {
+        font-size: 20px;
+        margin-top: 10px;
+        min-height: 30px;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      const username = localStorage.getItem("loggedInUser") || "guest";
+      const flashcards = JSON.parse(localStorage.getItem("cards_" + username)) || [];
+  
+      if (flashcards.length < 2) {
+        document.getElementById("gameBoard").innerHTML = "Kamida 2 ta flashcard kerak!";
+        throw new Error("Yetarli kartochka yo‘q");
+      }
+  
+      let cards = [];
+      let selected = [];
+  
+      function initGame() {
+        cards = [];
+        selected = [];
+        flashcards.forEach((c, i) => {
+          cards.push({ text: c.question, pairId: i });
+          cards.push({ text: c.answer, pairId: i });
+        });
+  
+        cards = shuffle(cards);
+  
+        const board = document.getElementById("gameBoard");
+        board.innerHTML = "";
+        document.getElementById("feedback").innerText = "";
+  
+        cards.forEach((cardObj, index) => {
+          const div = document.createElement("div");
+          div.className = "card";
+          div.innerText = cardObj.text;
+          div.dataset.index = index;
+          div.onclick = () => handleClick(index);
+          board.appendChild(div);
+        });
+      }
+  
+      function shuffle(arr) {
+        return arr.sort(() => Math.random() - 0.5);
+      }
+  
+      function handleClick(index) {
+        const cardDivs = document.querySelectorAll(".card");
+        const card = cards[index];
+        if (selected.includes(index) || cardDivs[index].classList.contains("matched")) return;
+  
+        cardDivs[index].style.background = "#ffe082";
+        selected.push(index);
+  
+        if (selected.length === 2) {
+          const [i1, i2] = selected;
+          const feedback = document.getElementById("feedback");
+  
+          if (cards[i1].pairId === cards[i2].pairId) {
+            cardDivs[i1].classList.add("matched");
+            cardDivs[i2].classList.add("matched");
+            feedback.innerText = "✅ To‘g‘ri!";
+            feedback.style.color = "green";
+            selected = [];
+          } else {
+            cardDivs[i1].classList.add("wrong");
+            cardDivs[i2].classList.add("wrong");
+            feedback.innerText = "❌ Noto‘g‘ri!";
+            feedback.style.color = "red";
+            setTimeout(() => {
+              cardDivs[i1].style.background = "white";
+              cardDivs[i2].style.background = "white";
+              cardDivs[i1].classList.remove("wrong");
+              cardDivs[i2].classList.remove("wrong");
+              feedback.innerText = "";
+              selected = [];
+            }, 1000);
+          }
+        }
+      }
+  
+      function restartGame() {
+        initGame();
+      }
+  
+      initGame();
+    </script>
+  </body>
+  </html>
+  
+</body>
+</html>
